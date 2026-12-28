@@ -901,10 +901,11 @@ int main(void) {
 #endif
     // Main loop.
     while (1) {
+        // Reload watchdog.
+        IWDG_reload();
         // Perform state machine.
         switch (hmd_ctx.state) {
         case HMD_STATE_STARTUP:
-            IWDG_reload();
 #ifdef HMD_AIR_QUALITY_ENABLE
             // Start air quality sensor
             POWER_enable(POWER_REQUESTER_ID_MAIN, POWER_DOMAIN_SENSORS, LPTIM_DELAY_MODE_SLEEP);
@@ -930,7 +931,6 @@ int main(void) {
             hmd_ctx.state = HMD_STATE_ERROR_STACK;
             break;
         case HMD_STATE_MONITORING:
-            IWDG_reload();
             // Turn sensors on.
             POWER_enable(POWER_REQUESTER_ID_MAIN, POWER_DOMAIN_ANALOG, LPTIM_DELAY_MODE_ACTIVE);
             POWER_enable(POWER_REQUESTER_ID_MAIN, POWER_DOMAIN_SENSORS, LPTIM_DELAY_MODE_ACTIVE);
@@ -964,7 +964,6 @@ int main(void) {
             break;
 #ifdef HMD_BUTTON_ENABLE
         case HMD_STATE_BUTTON:
-            IWDG_reload();
             // Turn sensors on.
             POWER_enable(POWER_REQUESTER_ID_MAIN, POWER_DOMAIN_ANALOG, LPTIM_DELAY_MODE_ACTIVE);
             // Measure related data.
@@ -1001,7 +1000,6 @@ int main(void) {
 #endif
 #ifdef HMD_AIR_QUALITY_ENABLE
         case HMD_STATE_AIR_QUALITY:
-            IWDG_reload();
             // Turn sensors on.
             POWER_enable(POWER_REQUESTER_ID_MAIN, POWER_DOMAIN_SENSORS, LPTIM_DELAY_MODE_SLEEP);
             // Measure related data.
@@ -1043,7 +1041,6 @@ int main(void) {
 #endif
 #ifdef HMD_ACCELEROMETER_ENABLE
         case HMD_STATE_ACCELEROMETER:
-            IWDG_reload();
             // Update accelerometer state and last event time.
             hmd_ctx.accelerometer_state = 0;
             hmd_ctx.accelerometer_last_time_seconds = RTC_get_uptime_seconds();
@@ -1072,7 +1069,6 @@ int main(void) {
             break;
 #endif
         case HMD_STATE_ERROR_STACK:
-            IWDG_reload();
             // Check if blanking time elapsed.
             if (hmd_ctx.flags.error_stack_enable != 0) {
                 // Import Sigfox library error stack.
@@ -1099,7 +1095,6 @@ int main(void) {
             hmd_ctx.state = HMD_STATE_TASK_CHECK;
             break;
         case HMD_STATE_TASK_CHECK:
-            IWDG_reload();
             // Read uptime.
             generic_u32 = RTC_get_uptime_seconds();
             // Periodic monitoring.
@@ -1179,9 +1174,7 @@ int main(void) {
                 PWR_software_reset();
             }
             // Enter stop mode.
-            IWDG_reload();
             PWR_enter_deepsleep_mode(PWR_DEEPSLEEP_MODE_STOP);
-            IWDG_reload();
             // Check wake-up reason.
             hmd_ctx.state = HMD_STATE_TASK_CHECK;
             break;
