@@ -47,6 +47,7 @@
 #include "exti.h"
 #include "gpio.h"
 #include "iwdg.h"
+#include "led.h"
 #include "manuf/mcu_api.h"
 #include "mcu_mapping.h"
 #include "nvic_priority.h"
